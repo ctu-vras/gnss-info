@@ -2,6 +2,13 @@
 Changelog for package gnss_info
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Removed catkin_lint buildfarm hacks.
+* Do not overwrite test data.
+* Fixed CMake compatibility.
+* Contributors: Martin Pecka
+
 1.0.1 (2023-11-14)
 ------------------
 * Added support for plotting GPSFix messages.

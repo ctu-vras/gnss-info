@@ -2,6 +2,11 @@
 Changelog for package gnss_info_msgs
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Removed catkin_lint buildfarm hacks.
+* Contributors: Martin Pecka
+
 1.0.1 (2023-11-14)
 ------------------
 * Added sky view and sky plot publishers.
