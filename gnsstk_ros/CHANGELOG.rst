@@ -2,8 +2,8 @@
 Changelog for package gnsstk_ros
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.0.2 (2024-02-27)
+------------------
 * Removed catkin_lint buildfarm hacks.
 * Contributors: Martin Pecka
 

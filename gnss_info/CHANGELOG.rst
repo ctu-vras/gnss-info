@@ -2,8 +2,8 @@
 Changelog for package gnss_info
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.0.2 (2024-02-27)
+------------------
 * Removed catkin_lint buildfarm hacks.
 * Do not overwrite test data.
 * Fixed CMake compatibility.
