@@ -23,7 +23,7 @@ using namespace gnss_info_msgs;
 TEST(IgsSatelliteMetadata, LoadAll)  // NOLINT
 {
     IGSSatelliteMetadata metadata;
-    ASSERT_TRUE(metadata.load());
+    ASSERT_TRUE(metadata.load(false));
 
     ros::Time time {1699955783, 0};
     const auto sats = metadata.getSatellites(time);
@@ -134,7 +134,7 @@ TEST(IgsSatelliteMetadata, LoadAll)  // NOLINT
 TEST(IgsSatelliteMetadata, LoadConstellation)  // NOLINT
 {
     IGSSatelliteMetadata metadata;
-    ASSERT_TRUE(metadata.load());
+    ASSERT_TRUE(metadata.load(false));
 
     ros::Time time {1699955783, 0};
     const auto sats = metadata.getSatellites(time, true, {Enums::CONSTELLATION_GALILEO});
@@ -176,7 +176,7 @@ TEST(IgsSatelliteMetadata, LoadConstellation)  // NOLINT
 TEST(IgsSatelliteMetadata, LoadSignal)  // NOLINT
 {
     IGSSatelliteMetadata metadata;
-    ASSERT_TRUE(metadata.load());
+    ASSERT_TRUE(metadata.load(false));
 
     ros::Time time {1699955783, 0};
     const auto sats = metadata.getSatellites(time, true, {}, {Enums::SIGNAL_GPS_L5});

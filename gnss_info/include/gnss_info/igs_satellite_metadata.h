@@ -68,6 +68,16 @@ public:
     bool load();
 
     /**
+     * \brief Load (and possibly also download) the data.
+     *
+     * \param[in] allowDownload Whether automatic downloading of newer cache files is allowed. If set to false,
+     *                          it is expected the cache is already prepared.
+     *
+     * \return Whether loading succeeded. If false, the metadata is not loaded and the class should not be used.
+     */
+    bool load(bool allowDownload);
+
+    /**
      * \brief Get all known satellites operating at the given time. If load() was not called or returned false, empty
      *        list will be returned.
      * \param[in] time The reference time (epoch).

@@ -538,10 +538,13 @@ void IGSSatelliteMetadata::setCacheValidity(const ros::WallDuration& validity)
     this->data->cacheValidity = validity;
 }
 
-bool IGSSatelliteMetadata::load()
+bool IGSSatelliteMetadata::load(const bool allowDownload)
 {
-    if (!isCacheFileValid(this->data->cacheFile, this->data->cacheValidity) && !this->data->downloadMetadata())
-        return false;
+    if (!isCacheFileValid(this->data->cacheFile, this->data->cacheValidity))
+    {
+        if (!allowDownload || !this->data->downloadMetadata())
+          return false;
+    }
 
     IgsSinexData igsSinexData;
     try
@@ -588,6 +591,11 @@ bool IGSSatelliteMetadata::load()
 
     ROS_INFO("Satellite metadata loaded from %s.", this->data->cacheFile.c_str());
     return true;
+}
+
+bool IGSSatelliteMetadata::load()
+{
+    return this->load(true);
 }
 
 ros::Time sinexTimeToRosTime(const gnsstk::Sinex::Time& t)
