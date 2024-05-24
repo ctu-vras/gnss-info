@@ -14,6 +14,8 @@ find_package(catkin REQUIRED COMPONENTS
   gnss_info_msgs
   gnsstk_ros
   roscpp
+  gazebo_ros
+  geometry_msgs
 )
 
 find_package(CURL REQUIRED)
@@ -23,19 +25,22 @@ find_package(Filesystem REQUIRED COMPONENTS Final Experimental Boost)
 find_package(GNSSTK REQUIRED)
 find_package(jsoncpp REQUIRED)
 find_package(YAML-CPP REQUIRED)
+find_package(gazebo REQUIRED)
+find_package(ZLIB REQUIRED)
 
 #catkin_lint: ignore_once literal_project_name
 catkin_package(
   INCLUDE_DIRS include
   LIBRARIES orbital_data satellite_metadata
-  CATKIN_DEPENDS geographic_msgs gnss_info_msgs roscpp
+  CATKIN_DEPENDS geographic_msgs gnss_info_msgs roscpp gazebo_ros
 )
 
+include_directories(${GNSSTK_INCLUDE_DIRS})
 include_directories(include ${catkin_INCLUDE_DIRS} ${CURL_INCLUDE_DIRS} ${YAML_CPP_INCLUDE_DIRS})
 
-add_library(${PROJECT_NAME}_common src/cache.cpp src/cache_index.cpp)
+add_library(${PROJECT_NAME}_common src/cache.cpp src/cache_index.cpp src/DateTime.cpp src/RinexDownloader.cpp)
 add_dependencies(${PROJECT_NAME}_common ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
-target_link_libraries(${PROJECT_NAME}_common PUBLIC ${catkin_LIBRARIES} PRIVATE ${CURL_LIBRARIES} std::filesystem)
+target_link_libraries(${PROJECT_NAME}_common PUBLIC ${catkin_LIBRARIES} PRIVATE ${CURL_LIBRARIES} ${ZLIB_LIBRARIES} std::filesystem)
 
 add_library(satellite_metadata src/igs_satellite_metadata.cpp)
 add_dependencies(satellite_metadata ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
@@ -53,6 +58,37 @@ target_link_libraries(publish_all_satellites satellite_metadata)
 
 add_executable(publish_sky_view nodes/publish_sky_view.cpp)
 target_link_libraries(publish_sky_view orbital_data)
+
+# truhlvac pridavky ----------------
+
+add_executable(gnss_receiver_simulator nodes/simulate_gnss_receiver.cpp)
+target_link_libraries(gnss_receiver_simulator gnsstk ${catkin_LIBRARIES} ${PROJECT_NAME}_common)
+
+add_executable(position_comparator simulation/positionComparisons.cpp)
+target_link_libraries(position_comparator gnsstk ${catkin_LIBRARIES} ${PROJECT_NAME}_common)
+
+get_target_property(LIBA_INCLUDES gnsstk INCLUDE_DIRECTORIES)
+message(WARNING "TEST ${LIBA_INCLUDES}")
+
+# Find ROS
+find_package(roscpp REQUIRED)
+find_package(std_msgs REQUIRED)
+include_directories(${roscpp_INCLUDE_DIRS})
+include_directories(${std_msgs_INCLUDE_DIRS})
+
+# Find Gazebo
+find_package(gazebo REQUIRED)
+include_directories(${GAZEBO_INCLUDE_DIRS})
+link_directories(${GAZEBO_LIBRARY_DIRS})
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${GAZEBO_CXX_FLAGS} -O0")
+
+set(CMAKE_CXX_STANDARD 11)
+
+# Build our plugin
+add_library(world_ray_controller SHARED simulation/world_ray_controller.cc)
+target_link_libraries(world_ray_controller ${catkin_LIBRARIES} ${GAZEBO_LIBRARIES} ${PROJECT_NAME}_common gnsstk)
+
+# ----------------------------------
 
 install(TARGETS publish_all_satellites publish_sky_view
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

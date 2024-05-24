@@ -1,0 +1,22 @@
+<launch>
+    <!-- Launch the first C++ node -->
+    <node name="satellite_publisher" pkg="gnss_info" type="publish_all_satellites">
+        <!-- Add any ROS parameters if needed -->
+        <param name="time" value="1713794970" />
+        <!-- <param name="only_constellations" value="['GPS']" /> -->
+        <rosparam param="only_constellations"> ["GPS", "GALILEO"]</rosparam>
+    </node>
+
+    <!-- Launch the second C++ node -->
+    <!-- <node name="sky_view_publisher" pkg="gnss_info" type="publish_sky_view"> -->
+        <!-- Add any ROS parameters if needed -->
+        <!-- <param name="some_param" value="param_value"/> -->
+    <!-- </node> -->
+
+    <!-- Launch the Python node -->
+    <!-- <node name="sky_plot" pkg="gnss_info" type="sky_plot"> -->
+        <!-- Ensure the python file is executable: chmod +x your_python_node.py -->
+        <!-- Add any ROS parameters if needed -->
+        <!-- <param name="some_param" value="param_value"/> -->
+    <!-- </node> -->
+</launch>

@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<sdf version="1.4">
+  <world name="default">
+    <spherical_coordinates>
+      <latitude_deg>50.07655272</latitude_deg>
+      <longitude_deg>14.41788443</longitude_deg>
+      <elevation>251.901</elevation>
+      <heading_deg>6.3</heading_deg>
+    </spherical_coordinates>
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <include>
+      <uri>model://KN</uri>
+    </include>
+
+    <include>
+      <uri>model://oak_tree</uri>
+      <pose>-9 -41 0 0 0 0</pose>
+    </include>
+
+    <plugin name="world_ray_controller" filename="libworld_ray_controller.so"/>
+  </world>
+</sdf>

@@ -1,0 +1,23 @@
+<launch>
+    <!-- Load parameters from the YAML file -->
+    <rosparam file="$(find gnss_info)/config/params.yaml" command="load"/>
+
+    <!-- Launch the C++ ROS node with parameters -->
+    <node name="gnss_simulator" pkg="gnss_info" type="gnss_receiver_simulator" output="screen"/>
+
+    <!-- Launch the python ROS node with parameters -->
+    <node name="sky_view" pkg="gnss_info" type="sky_plot" output="screen"/>
+
+    <!-- Add RViz node -->
+    <node name="rviz" pkg="rviz" type="rviz" args="-d $(find gnss_info)/config/rviz_config.rviz" />
+  
+    <!-- Launch Gazebo with a specific world and parameters -->
+    <include file="$(find gazebo_ros)/launch/empty_world.launch">
+      <arg name="world_name" value="$(find gnss_info)/simulation/simulation_world.world"/>
+      <arg name="paused" value="false"/>
+      <arg name="use_sim_time" value="false"/>
+      <arg name="gui" value="true"/>
+      <arg name="headless" value="false"/>
+      <arg name="debug" value="false"/>
+    </include>
+  </launch>

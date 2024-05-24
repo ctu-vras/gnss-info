@@ -1,0 +1,8 @@
+robot_position:
+  x: 0.0
+  y: -15.0
+  z: 0.7
+
+only_signals: []  # 'GPS_L1', 'GAL_E1', 'BDS_B1'
+only_systems: []  # 'GPS', 'GAL', 'BDS'
+time: 1714476130
