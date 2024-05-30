@@ -19,6 +19,7 @@ SPDX-FileCopyrightText: Czech Technical University in Prague
   <depend>geographic_msgs</depend>
   <depend>gnss_info_msgs</depend>
   <depend>roscpp</depend>
+  <depend>gazebo_ros</depend>
 
   <build_depend>angles</build_depend>
   <build_depend>cras_cpp_common</build_depend>
