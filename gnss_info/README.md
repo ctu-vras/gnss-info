@@ -72,6 +72,58 @@ A node turning `gnss_info_msgs/SkyView` into a plot of satellites.
 - `~only_constellations` (str or list[str], default ""): Either a comma-separated list or a list of string defining
                                                          which constellations to plot. If empty, everything is plotted.
 
+### simulate_gnss_receiver
+
+A node that downloads ephemerides from BKG data center and sends satellite positions to Gazebo plugin for visibility check.
+
+#### Published topics
+- `satellite_positions` (`gnss_info_msgs/SatellitesPositions`): All obtained satellite positions in ECEF coordinates.
+- `satellites` (`gnss_info_msgs/SatellitesList`): The list of satellites.
+
+#### Subscribed topics
+- `visible_satellite_positions` (`gnss_info_msgs/SatellitesPositions`): Visible satellite positions from Gazebo in ECEF coordinates.
+- `robot_position_ecef` (`geometry_msgs/Pose`): Virtual receiver position in ECEF coordinates.
+
+#### Parameters
+- `~time` (float, defaults to ros::Time::now() ): The start time of the simulation.
+- `~only_signals` (list[str], defaults to std::unordered_set<std::string>() ): List of strings defining which signals to simulate.
+  If empty, every signal is simulated. Supported signals:
+  - "GPS" or "G" + "_" +: "L1", "L2", "L5", 
+  - "GAL" or "E" + "_" +: "E1", "E5", "E5a", "E5b", "E6",
+  - "QZS" or "J" + "_" +: "L1", "L2", "L5", "L6",
+  - "BDS" or "C" + "_" +: "L1", "B1", "B2", "B2a", "B2b", "B3",
+  - "IRN" or "I" + "_" +: "S", "L5"
+- `~only_systems` (list[str], defaults to std::unordered_set<std::string>() ): List of strings defining which GNSS systems to simulate.
+  If empty, every system is simulated. Supported systems:
+  - "GPS" or "G" 
+  - "GAL" or "E"
+  - "QZS" or "J"
+  - "BDS" or "C"
+  - "IRN" or "I"
+
+#### Launch `simulator.launch`
+- `gnss_simulator`: This node
+- `sky_view`: `sky_plot` node
+- `rviz`: Visualization of the `sky_view`
+- `gazebo`: Gazebo world with 3D model and `world_ray_controller` plugin for visibility check
+
+### world_ray_controller
+
+A Gazebo plugin with ROS node for visibility check on satellites from the simulator.
+
+#### Published topics
+- `visible_satellite_positions` (`gnss_info_msgs/SatellitesPositions`): Visible satellite positions in ECEF coordinates.
+- `robot_position_ecef` (`geometry_msgs/Pose`): Virtual receiver position in ECEF coordinates.
+- `sky_view` (`gnss_info_msgs/SkyView`): Sky view of some satellites.
+
+#### Subscribed topics
+- `satellite_positions` (`gnss_info_msgs/SatellitesPositions`): All obtained satellite positions from simulator in ECEF coordinates.
+
+#### Parameters
+- `~robot_position/x` (float, default 0.0): X coordinate of the simulated receiver in local frame of the Gazebo world.
+- `~robot_position/y` (float, default 0.0): Y coordinate of the simulated receiver in local frame of the Gazebo world.
+- `~robot_position/z` (float, default 0.7): Z coordinate of the simulated receiver in local frame of the Gazebo world. Value 0.7 corresponds to the real world placement of the antenna above ground.
+
 ## Possible improvements:
 
 - Get GPS outages from https://www.navcen.uscg.gov/sites/default/files/gps/sof/current_sof.sof .
