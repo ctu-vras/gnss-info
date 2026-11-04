@@ -215,6 +215,18 @@ TEST(IgsSatelliteMetadata, LoadSignal)  // NOLINT
     EXPECT_FLOAT_EQ(gpsSat.signals[0].frequency, 1176.45);
 }
 
+// In year 2026, IGS started adding SATELLITE/PLANE section which broke the parsing.
+TEST(IgsSatelliteMetadata, LoadAll2026)  // NOLINT
+{
+    setenv("GNSS_INFO_CACHE_DIR", TEST_CACHE_DIR "/test_2026", true);
+    IGSSatelliteMetadata metadata;
+    ASSERT_TRUE(metadata.load(false));
+
+    ros::Time time {1699955783, 0};
+    const auto sats = metadata.getSatellites(time);
+    ASSERT_EQ(sats.size(), 150u);
+}
+
 int main(int argc, char** argv)
 {
     testing::InitGoogleTest(&argc, argv);

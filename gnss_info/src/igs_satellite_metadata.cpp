@@ -344,6 +344,7 @@ public:
         factory["SATELLITE/COM"] = IgsSinexBlock<IgnoredBlock>::create;
         factory["SATELLITE/ECCENTRICITY"] = IgsSinexBlock<IgnoredBlock>::create;
         factory["SATELLITE/TX_POWER"] = IgsSinexBlock<IgnoredBlock>::create;
+        factory["SATELLITE/PLANE"] = IgsSinexBlock<IgnoredBlock>::create;
     }
 };
 
