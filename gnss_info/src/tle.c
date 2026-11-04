@@ -721,7 +721,8 @@ int tle_read(const char *file, tle_t *tle)
         else if (buff[0]) {
 
             /* satellite name in three line format */
-            strcpy(data.name,buff);
+            strncpy(data.name,buff,sizeof(data.name)-1);  /* buff can be longer than data.name */
+            data.name[sizeof(data.name)-1]='\0';
 
             /* omit words in parentheses */
             if ((p=strchr(data.name,'('))) *p='\0';
