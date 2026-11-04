@@ -27,6 +27,7 @@
 #include <gnss_info/ethz_satdb_datasource.h>
 #include <gnss_info/nav_library_orbital_data_provider.h>
 #include <gnss_info/orbital_data_manager.h>
+#include <gnss_info/vras_satdb_datasource.h>
 #include <gnss_info_msgs/Enums.h>
 #include <gnss_info_msgs/SatellitesList.h>
 #include <gnss_info_msgs/SatellitesPositions.h>
@@ -64,6 +65,7 @@ int main(int argc, char** argv)
         const auto provider = std::make_shared<gnss_info::NavLibraryOrbitalDataProvider>();
         manager.addProvider(provider);
         provider->addDataSource(std::make_shared<gnss_info::EthzSatdbDataSource>(infos));
+        provider->addDataSource(std::make_shared<gnss_info::VrasSatdbDataSource>(infos));
         ROS_INFO("Added satellite orbit data provider %s.", provider->getName().c_str());
 
         ROS_INFO("Loading data.");

@@ -51,9 +51,13 @@ if (CXX_FILESYSTEM_TYPE STREQUAL "Boost")
   target_compile_definitions(satellite_metadata PRIVATE -DCXX_FILESYSTEM_IS_BOOST=1)
 endif()
 
-add_library(orbital_data src/ethz_satdb_datasource.cpp src/nav_library_orbital_data_provider.cpp src/orbital_data_manager.cpp src/tle.c)
+add_library(orbital_data
+    src/ethz_satdb_datasource.cpp src/nav_library_orbital_data_provider.cpp src/orbital_data_manager.cpp src/tle.c
+    src/tle_nav_data_factory.cpp src/vras_satdb_datasource.cpp)
 add_dependencies(orbital_data ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
-target_link_libraries(orbital_data PUBLIC ${catkin_LIBRARIES} PRIVATE Eigen3::Eigen ${PROJECT_NAME}_common gnsstk jsoncpp_lib stdc++fs)
+target_link_libraries(orbital_data
+    PUBLIC ${catkin_LIBRARIES}
+    PRIVATE Eigen3::Eigen ${PROJECT_NAME}_common gnsstk jsoncpp_lib stdc++fs)
 
 add_executable(publish_all_satellites nodes/publish_all_satellites.cpp)
 target_link_libraries(publish_all_satellites satellite_metadata)
@@ -109,4 +113,8 @@ if (CATKIN_ENABLE_TESTING)
   catkin_add_gtest(test_ethz_satdb test/test_ethz_satdb.cpp)
   target_link_libraries(test_ethz_satdb orbital_data satellite_metadata ${catkin_LIBRARIES} gnsstk)
   target_compile_definitions(test_ethz_satdb PRIVATE TEST_CACHE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/test/")
+
+  catkin_add_gtest(test_vras_satdb test/test_vras_satdb.cpp)
+  target_link_libraries(test_vras_satdb orbital_data satellite_metadata ${catkin_LIBRARIES} gnsstk)
+  target_compile_definitions(test_vras_satdb PRIVATE TEST_CACHE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/test/")
 endif()

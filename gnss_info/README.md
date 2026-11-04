@@ -33,7 +33,8 @@ time instant.
 
 ### publish_sky_view
 
-An example node using `OrbitalDataManager` with `EthzSatdbProvider` to get approximate locations of satellites.
+An example node using `OrbitalDataManager` with `EthzSatdbProvider` and `VrasSatdbProvider` to get approximate locations
+of satellites.
 
 #### Published topics
 - `satellites_positions` (`gnss_info_msgs/SatellitesPositions`, latched): ECEF positions of all satellites from
