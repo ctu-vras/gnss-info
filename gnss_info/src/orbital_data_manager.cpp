@@ -134,8 +134,11 @@ cras::expected<gnss_info_msgs::SatellitesPositions, std::string> OrbitalDataMana
         gnss_info_msgs::SatellitesPositions msg;
         msg.header.stamp = time;
         msg.header.frame_id = "ecef";
-        for (const auto& [satcatId, pos] : positions)
+        for (const auto& satcatIdAndPos : positions)
+        {
+            const auto& pos = satcatIdAndPos.second;
             msg.satellites.push_back(pos);
+        }
         return msg;
     }
     return cras::make_unexpected("Could not find a provider for satellite ECEF positions.");
@@ -167,7 +170,8 @@ cras::expected<gnss_info_msgs::SkyView, std::string> OrbitalDataManager::getSkyV
         if (!maybeSkyView.has_value())
         {
             ROS_DEBUG("Failed getting sky view from provider %s at time %s: %s",
-                      provider->getName().c_str(), cras::to_string(time).c_str(), maybeSkyView.error().c_str());
+                      provider->getName().c_str(), cras::to_string(positions.header.stamp).c_str(),
+                      maybeSkyView.error().c_str());
             continue;
         }
 
@@ -177,8 +181,8 @@ cras::expected<gnss_info_msgs::SkyView, std::string> OrbitalDataManager::getSkyV
         msg.header.frame_id = "WGS84";
         msg.elevation_mask_deg = elevationMaskDeg;
         msg.reference_position = position;
-        for (const auto& [satcatId, sat] : skyView)
-            msg.satellites.push_back(sat);
+        for (const auto& satcatIdAndSat : skyView)
+            msg.satellites.push_back(satcatIdAndSat.second);
         msg.dop = this->computeDOP(skyView);
         return msg;
     }
@@ -202,8 +206,9 @@ gnss_info_msgs::DOP OrbitalDataManager::computeDOP(
 
     Eigen::MatrixX4d A(skyView.size(), 4);
     Eigen::Index i{0};
-    for (const auto& [satcatId, skyPos] : skyView)
+    for (const auto& satcatIdAndSkyPos : skyView)
     {
+        const auto& skyPos = satcatIdAndSkyPos.second;
         const auto az = angles::from_degrees(skyPos.azimuth_deg);
         const auto el = angles::from_degrees(skyPos.elevation_deg);
         A(i, 0) = std::cos(el) * std::sin(az);

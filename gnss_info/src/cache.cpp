@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // SPDX-FileCopyrightText: Czech Technical University in Prague
 
+#include <chrono>
 #include <cstdlib>
+#include <experimental/filesystem>
 #include <sstream>
 #include <string>
-#include CXX_FILESYSTEM_INCLUDE
 
 #include <curl/curl.h>
 
@@ -12,7 +13,7 @@
 #include <cras_cpp_common/string_utils.hpp>
 #include <gnss_info/cache.h>
 
-namespace fs = CXX_FILESYSTEM_NAMESPACE;
+namespace fs = std::experimental::filesystem;
 
 namespace gnss_info
 {

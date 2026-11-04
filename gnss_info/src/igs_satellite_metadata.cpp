@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // SPDX-FileCopyrightText: Czech Technical University in Prague
 
+#include <experimental/filesystem>
 #include <iostream>
 #include <limits>
 #include <list>
@@ -8,7 +9,6 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
-#include CXX_FILESYSTEM_INCLUDE
 
 #include <gnsstk/FFData.hpp>
 #include <gnsstk/SinexStream.hpp>  // Has to be before SinexData include
@@ -29,7 +29,7 @@
 #include <ros/ros.h>
 #include <ros/package.h>
 
-namespace fs = CXX_FILESYSTEM_NAMESPACE;
+namespace fs = std::experimental::filesystem;
 
 namespace gnss_info
 {
@@ -612,8 +612,9 @@ IGSSatelliteMetadata::getSatellites(const ros::Time& time, const bool onlyActive
 {
     std::unordered_map<uint32_t, gnss_info_msgs::SatelliteInfo> result;
 
-    for (const auto& [svn, satcatID] : this->data->svnToSatcat)
+    for (const auto& svnAndSatcatID : this->data->svnToSatcat)
     {
+        const auto& satcatID = svnAndSatcatID.second;
         auto maybeSatellite = this->getSatellite(satcatID, time);
         if (maybeSatellite && (!onlyActive || maybeSatellite->active))
         {
@@ -707,8 +708,9 @@ cras::optional<gnss_info_msgs::SatelliteInfo> IGSSatelliteMetadata::getSatellite
 cras::optional<gnss_info_msgs::SatelliteInfo> IGSSatelliteMetadata::getSatelliteByPRN(
     const std::string& prn, const ros::Time& time)
 {
-    for (const auto& [svn, satPRN] : this->data->svnToSatPRN)
+    for (const auto& svnAndSatPRN : this->data->svnToSatPRN)
     {
+        const auto& svn = svnAndSatPRN.first;
         for (const auto& prnItem : this->data->svnToSatPRN[svn])
         {
             if (prnItem.prn != prn)

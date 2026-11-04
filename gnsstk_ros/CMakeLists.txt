@@ -4,7 +4,8 @@
 cmake_minimum_required(VERSION 3.10.2)
 project(gnsstk_ros)
 
-set(CMAKE_CXX_STANDARD 17)
+# This is crucial for working around an ABI bug in gnsstk 14.2-14.3. Libraries that use it cannot use C++17!
+set(CMAKE_CXX_STANDARD 14)
 
 find_package(catkin REQUIRED COMPONENTS
   cras_cpp_common
@@ -15,6 +16,14 @@ find_package(catkin REQUIRED COMPONENTS
 )
 
 find_package(GNSSTK REQUIRED)
+
+# Work around not having https://github.com/SGL-UT/gnsstk/commit/29f5a76f481faa58b7c8d1749da08f59883b4a13
+if(GNSSTK_VERSION VERSION_GREATER_EQUAL 14.2.0 AND GNSSTK_VERSION VERSION_LESS 14.4.0)
+  message("GNSSTK is in version with ABI bug, checking that you do not build against C++17")
+  if(CMAKE_CXX_VERSION GREATER_EQUAL 17)
+    message(FATAL_ERROR "")
+  endif()
+endif()
 
 catkin_package(
   INCLUDE_DIRS include

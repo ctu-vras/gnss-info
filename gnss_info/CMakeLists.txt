@@ -4,7 +4,8 @@
 cmake_minimum_required(VERSION 3.10.2)
 project(gnss_info)
 
-set(CMAKE_CXX_STANDARD 17)
+# This is crucial for working around an ABI bug in gnsstk 14.2-14.3. Libraries that use it cannot use C++17!
+set(CMAKE_CXX_STANDARD 14)
 
 #catkin_lint: ignore_once literal_project_name
 find_package(catkin REQUIRED COMPONENTS
@@ -18,11 +19,17 @@ find_package(catkin REQUIRED COMPONENTS
 
 find_package(CURL REQUIRED)
 find_package(Eigen3 REQUIRED)
-# Provided by cras_cpp_common, produces std::filesystem target using the newest possible implementation
-find_package(Filesystem REQUIRED COMPONENTS Final Experimental Boost)
 find_package(GNSSTK REQUIRED)
 find_package(jsoncpp REQUIRED)
 find_package(YAML-CPP REQUIRED)
+
+# Work around not having https://github.com/SGL-UT/gnsstk/commit/29f5a76f481faa58b7c8d1749da08f59883b4a13
+if(GNSSTK_VERSION VERSION_GREATER_EQUAL 14.2.0 AND GNSSTK_VERSION VERSION_LESS 14.4.0)
+  message("GNSSTK is in version with ABI bug, checking that you do not build against C++17")
+  if(CMAKE_CXX_VERSION GREATER_EQUAL 17)
+    message(FATAL_ERROR "")
+  endif()
+endif()
 
 #catkin_lint: ignore_once literal_project_name
 catkin_package(
@@ -35,18 +42,18 @@ include_directories(include ${catkin_INCLUDE_DIRS} ${CURL_INCLUDE_DIRS} ${YAML_C
 
 add_library(${PROJECT_NAME}_common src/cache.cpp src/cache_index.cpp)
 add_dependencies(${PROJECT_NAME}_common ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
-target_link_libraries(${PROJECT_NAME}_common PUBLIC ${catkin_LIBRARIES} PRIVATE ${CURL_LIBRARIES} std::filesystem)
+target_link_libraries(${PROJECT_NAME}_common PUBLIC ${catkin_LIBRARIES} PRIVATE ${CURL_LIBRARIES} stdc++fs)
 
 add_library(satellite_metadata src/igs_satellite_metadata.cpp)
 add_dependencies(satellite_metadata ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
-target_link_libraries(satellite_metadata PUBLIC ${catkin_LIBRARIES} PRIVATE ${PROJECT_NAME}_common gnsstk std::filesystem ${YAML_CPP_LIBRARIES})
+target_link_libraries(satellite_metadata PUBLIC ${catkin_LIBRARIES} PRIVATE ${PROJECT_NAME}_common gnsstk ${YAML_CPP_LIBRARIES} stdc++fs)
 if (CXX_FILESYSTEM_TYPE STREQUAL "Boost")
   target_compile_definitions(satellite_metadata PRIVATE -DCXX_FILESYSTEM_IS_BOOST=1)
 endif()
 
 add_library(orbital_data src/ethz_satdb_datasource.cpp src/nav_library_orbital_data_provider.cpp src/orbital_data_manager.cpp src/tle.c)
 add_dependencies(orbital_data ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
-target_link_libraries(orbital_data PUBLIC ${catkin_LIBRARIES} PRIVATE Eigen3::Eigen ${PROJECT_NAME}_common gnsstk jsoncpp_lib std::filesystem)
+target_link_libraries(orbital_data PUBLIC ${catkin_LIBRARIES} PRIVATE Eigen3::Eigen ${PROJECT_NAME}_common gnsstk jsoncpp_lib stdc++fs)
 
 add_executable(publish_all_satellites nodes/publish_all_satellites.cpp)
 target_link_libraries(publish_all_satellites satellite_metadata)
@@ -100,6 +107,6 @@ if (CATKIN_ENABLE_TESTING)
   target_compile_definitions(test_igs_satellite_metadata PRIVATE TEST_CACHE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/test/")
 
   catkin_add_gtest(test_ethz_satdb test/test_ethz_satdb.cpp)
-  target_link_libraries(test_ethz_satdb orbital_data satellite_metadata ${catkin_LIBRARIES})
+  target_link_libraries(test_ethz_satdb orbital_data satellite_metadata ${catkin_LIBRARIES} gnsstk)
   target_compile_definitions(test_ethz_satdb PRIVATE TEST_CACHE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/test/")
 endif()

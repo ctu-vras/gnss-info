@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Czech Technical University in Prague
 
 #include <ctime>
+#include <experimental/filesystem>
 #include <list>
 #include <memory>
 #include <string>
@@ -9,7 +10,6 @@
 #include <unordered_set>
 #include <utility>
 #include <vector>
-#include CXX_FILESYSTEM_INCLUDE
 
 #include <gnsstk/MultiFormatNavDataFactory.hpp>
 #include <gnsstk/NavDataFactoryStoreCallback.hpp>
@@ -31,7 +31,7 @@
 
 #include "tle.h"  // NOLINT
 
-namespace fs = CXX_FILESYSTEM_NAMESPACE;
+namespace fs = std::experimental::filesystem;
 
 namespace gnsstk
 {
@@ -311,8 +311,9 @@ cras::expected<bool, std::string> EthzSatdbDataSourcePrivate::download(const Day
 
     std::stringstream ss;
     size_t numSatellites {0u};
-    for (const auto& [constallation, prefix] : this->satdbConstellations)
+    for (const auto& constallationAndPrefix : this->satdbConstellations)
     {
+        const auto& prefix = constallationAndPrefix.second;
         const auto url = cras::format(this->urlFormat, prefix.c_str(), startDate.c_str(), endDate.c_str());
         ROS_INFO("Downloading orbits from %s.", url.c_str());
         auto maybeReadBuffer = gnss_info::download(url);

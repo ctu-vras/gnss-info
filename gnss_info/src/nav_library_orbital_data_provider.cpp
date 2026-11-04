@@ -137,8 +137,10 @@ NavLibraryOrbitalDataProvider::getECEFPositions(
         return positions;
 
     std::list<std::string> errors;
-    for (const auto& [satcatID, info] : satellites)
+    for (const auto& satcatIDAndInfo : satellites)
     {
+        const auto& satcatID = satcatIDAndInfo.first;
+        const auto& info = satcatIDAndInfo.second;
         const auto maybeSatID = gnsstk_ros::satelliteInfoToSatID(info);
         if (!maybeSatID.has_value())
         {
@@ -211,8 +213,10 @@ const geographic_msgs::GeoPoint& position,
     recPos.transformTo(gnsstk::Position::CoordinateSystem::Cartesian);
 
     std::unordered_map<uint32_t, gnss_info_msgs::SatelliteSkyPosition> skyView;
-    for (const auto& [satcatID, ecefPose] : positions)
+    for (const auto& satcatIDAndEcefPose : positions)
     {
+        const auto& satcatID = satcatIDAndEcefPose.first;
+        const auto& ecefPose = satcatIDAndEcefPose.second;
         const gnsstk::Position satPos = gnsstk_ros::convert(ecefPose.position);
         const auto elDeg = recPos.elevation(satPos);
         if (elDeg < elevationMaskDeg)

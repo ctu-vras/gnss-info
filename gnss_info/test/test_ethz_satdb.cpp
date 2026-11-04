@@ -32,8 +32,8 @@ TEST(OrbitalDataProvider, EthzSatdb)  // NOLINT
     ros::Time time {1699955783, 0};
     const auto& infos = metadata.getSatellites(time);
     SatellitesList satellites;
-    for (const auto& [satcatId, info] : infos)
-        satellites.satellites.push_back(info);
+    for (const auto& satcatIdAndInfo : infos)
+        satellites.satellites.push_back(satcatIdAndInfo.second);
 
     OrbitalDataManager manager;
     const auto provider = std::make_shared<NavLibraryOrbitalDataProvider>();

@@ -22,6 +22,7 @@ using namespace gnss_info_msgs;
 
 TEST(IgsSatelliteMetadata, LoadAll)  // NOLINT
 {
+    setenv("GNSS_INFO_CACHE_DIR", TEST_CACHE_DIR, true);
     IGSSatelliteMetadata metadata;
     ASSERT_TRUE(metadata.load(false));
 
@@ -31,8 +32,10 @@ TEST(IgsSatelliteMetadata, LoadAll)  // NOLINT
 
     // Beidou test satellites are up there but do not transmit any known signal
     std::unordered_set<uint32_t> noSignalSats {40749, 40549, 40938, 40748};
-    for (const auto& [satcatId, satInfo] : sats)
+    for (const auto& satcatIdAndSatInfo : sats)
     {
+        const auto& satcatId = satcatIdAndSatInfo.first;
+        const auto& satInfo = satcatIdAndSatInfo.second;
         EXPECT_TRUE(satInfo.active);
         EXPECT_FALSE(satInfo.name.empty());
         EXPECT_FALSE(satInfo.prn.empty());
@@ -133,6 +136,7 @@ TEST(IgsSatelliteMetadata, LoadAll)  // NOLINT
 
 TEST(IgsSatelliteMetadata, LoadConstellation)  // NOLINT
 {
+    setenv("GNSS_INFO_CACHE_DIR", TEST_CACHE_DIR, true);
     IGSSatelliteMetadata metadata;
     ASSERT_TRUE(metadata.load(false));
 
@@ -140,8 +144,10 @@ TEST(IgsSatelliteMetadata, LoadConstellation)  // NOLINT
     const auto sats = metadata.getSatellites(time, true, {Enums::CONSTELLATION_GALILEO});
     ASSERT_EQ(sats.size(), 28u);
 
-    for (const auto& [satcatId, satInfo] : sats)
+    for (const auto& satcatIdAndSatInfo : sats)
     {
+        const auto& satcatId = satcatIdAndSatInfo.first;
+        const auto& satInfo = satcatIdAndSatInfo.second;
         EXPECT_TRUE(satInfo.active);
         EXPECT_EQ(satInfo.constellation, Enums::CONSTELLATION_GALILEO);
         EXPECT_FALSE(satInfo.name.empty());
@@ -175,6 +181,7 @@ TEST(IgsSatelliteMetadata, LoadConstellation)  // NOLINT
 
 TEST(IgsSatelliteMetadata, LoadSignal)  // NOLINT
 {
+    setenv("GNSS_INFO_CACHE_DIR", TEST_CACHE_DIR, true);
     IGSSatelliteMetadata metadata;
     ASSERT_TRUE(metadata.load(false));
 
@@ -182,8 +189,10 @@ TEST(IgsSatelliteMetadata, LoadSignal)  // NOLINT
     const auto sats = metadata.getSatellites(time, true, {}, {Enums::SIGNAL_GPS_L5});
     ASSERT_EQ(sats.size(), 18u);
 
-    for (const auto& [satcatId, satInfo] : sats)
+    for (const auto& satcatIdAndSatInfo : sats)
     {
+        const auto& satcatId = satcatIdAndSatInfo.first;
+        const auto& satInfo = satcatIdAndSatInfo.second;
         EXPECT_TRUE(satInfo.active);
         EXPECT_EQ(satInfo.constellation, Enums::CONSTELLATION_GPS);
         EXPECT_FALSE(satInfo.name.empty());
@@ -208,7 +217,6 @@ TEST(IgsSatelliteMetadata, LoadSignal)  // NOLINT
 
 int main(int argc, char** argv)
 {
-    setenv("GNSS_INFO_CACHE_DIR", TEST_CACHE_DIR, true);
     testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
 }

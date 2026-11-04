@@ -137,7 +137,8 @@ cras::optional<gnsstk::SatID> satelliteInfoToSatID(const gnss_info_msgs::Satelli
     if (!maybeConstellationAndPrn.has_value())
         return cras::nullopt;
 
-    const auto& [prn, constellationStr] = *maybeConstellationAndPrn;
+    const auto& prn = maybeConstellationAndPrn->first;
+    const auto& constellationStr = maybeConstellationAndPrn->second;
 
     auto maybeSatelliteSystem = rosConstellationToGnsstkSatelliteSystem(constellationStr);
     if (!maybeSatelliteSystem.has_value())
