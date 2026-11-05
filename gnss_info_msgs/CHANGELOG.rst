@@ -2,6 +2,9 @@
 Changelog for package gnss_info_msgs
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 1.0.2 (2024-02-27)
 ------------------
 * Removed catkin_lint buildfarm hacks.
