@@ -19,8 +19,10 @@
 #include <cras_cpp_common/string_utils.hpp>
 #include <gnss_info/cache.h>
 #include <gnss_info/cache_index.h>
+#include <gnss_info/nav_library_data_source.h>
 #include <gnss_info/vras_satdb_datasource.h>
 #include <gnss_info_msgs/Enums.h>
+#include <gnss_info_msgs/SatelliteInfo.h>
 #include <gnsstk_ros/constellations.h>
 #include <ros/ros.h>
 

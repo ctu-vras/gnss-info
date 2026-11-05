@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include <gnsstk/NavData.hpp>
 #include <gnsstk/NavDataFactoryStoreCallback.hpp>
 #include <gnsstk/NavDataFactoryWithStoreFile.hpp>
 #include <gnsstk/NavLibrary.hpp>
@@ -21,6 +22,7 @@
 #include <gnss_info/cache_index.h>
 #include <gnss_info/vras_satdb_datasource.h>
 #include <gnss_info_msgs/Enums.h>
+#include <gnss_info_msgs/SatelliteInfo.h>
 #include <gnsstk_ros/constellations.h>
 #include <gnsstk_ros/time.h>
 #include <ros/console.h>
