@@ -2,8 +2,8 @@
 Changelog for package gnss_info
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.1.0 (2026-11-05)
+------------------
 * fix: Fixed roslint.
 * fix: Hardened TLE reading of malformed data.
 * feat: Added VRAS satdb as an alternative source of orbit data.

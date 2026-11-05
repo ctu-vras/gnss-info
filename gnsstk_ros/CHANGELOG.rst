@@ -2,8 +2,8 @@
 Changelog for package gnsstk_ros
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+1.1.0 (2026-11-05)
+------------------
 * fix: Worked around ABI bug in gnsstk 14.2 and 14.3
   It is not compatible with C++17, so the libraries had to be forced to build in C++14 mode.
 * Contributors: Martin Pecka
